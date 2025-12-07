@@ -1,0 +1,14 @@
+[Unit]
+Description=Datakrat Telegram Bot + DB + Redis
+After=docker.service
+Requires=docker.service
+
+[Service]
+WorkingDirectory=/root/datakrat
+ExecStart=/usr/bin/docker compose up
+ExecStop=/usr/bin/docker compose down
+Restart=always
+TimeoutStopSec=600
+
+[Install]
+WantedBy=multi-user.target

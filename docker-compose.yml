@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:17
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: ${DATABASE_NAME}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./pg_config/pg_hba.conf:/etc/postgresql/pg_hba.conf
+
+  redis:
+    image: redis:8.0.1
+    container_name: redis_cache
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  datakrat_app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: datakrat_tg_bot
+    environment:
+      - DATABASE_HOST=db
+      - DATABASE_PORT=${DATABASE_PORT}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_NAME=${DATABASE_NAME}
+      - CREATOR_NAME=${CREATOR_NAME}
+      - TG_URL=${TG_URL}
+      - TG_API=${TG_API}
+    depends_on:
+      - db
+      - redis
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/datakrat_app
+
+volumes:
+  postgres_data:
+  redis_data:
